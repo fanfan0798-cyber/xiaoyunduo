@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小云朵的成长日记</title>
+<style>
+/* ==================== CSS Reset & Base ==================== */
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif;
+  background:#fff5f9;
+  color:#5a4a5a;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+::selection{background:#ffc8dd;color:#fff;}
+::-webkit-scrollbar{width:8px;}
+::-webkit-scrollbar-track{background:#fff0f5;}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ffc8dd,#bde0fe);border-radius:4px;}
+
+/* ==================== 装饰元素 ==================== */
+.deco-heart{position:absolute;font-size:14px;color:#ffc8dd;opacity:0.6;animation:floatUp 6s ease-in-out infinite;pointer-events:none;}
+.deco-star{position:absolute;font-size:12px;color:#ffd166;opacity:0.5;animation:twinkle 3s ease-in-out infinite;pointer-events:none;}
+.deco-flower{position:absolute;font-size:16px;opacity:0.5;animation:floatUp 8s ease-in-out infinite;pointer-events:none;}
+@keyframes floatUp{0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-15px) rotate(10deg);}}
+@keyframes twinkle{0%,100%{opacity:0.3;transform:scale(1);}50%{opacity:0.8;transform:scale(1.3);}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-40px);}to{opacity:1;transform:translateX(0);}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:translateX(0);}}
+@keyframes bounceIn{0%{opacity:0;transform:scale(0.3);}50%{transform:scale(1.05);}70%{transform:scale(0.95);}100%{opacity:1;transform:scale(1);}}
+@keyframes cloudFloat{0%,100%{transform:translateX(0);}50%{transform:translateX(20px);}}
+@keyframes scroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+@keyframes horseFloat{0%,100%{transform:translateY(0) rotate(-2deg);}25%{transform:translateY(-8px) rotate(1deg);}50%{transform:translateY(-3px) rotate(-1deg);}75%{transform:translateY(-12px) rotate(2deg);}}
+@keyframes horseWalk{0%,100%{transform:rotate(0deg);}25%{transform:rotate(3deg);}75%{transform:rotate(-3deg);}}
+@keyframes maneFlow{0%,100%{transform:skewX(0deg);}30%{transform:skewX(-3deg);}70%{transform:skewX(3deg);}}
+@keyframes tailWag{0%,100%{transform:rotate(-15deg);}50%{transform:rotate(15deg);}}
+@keyframes cloudPuff{0%,100%{transform:scale(1);}50%{transform:scale(1.04);}}
+@keyframes sparkle{0%,100%{opacity:0;transform:scale(0);}50%{opacity:1;transform:scale(1);}}
+@keyframes gentleBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+@keyframes hoofWave{0%,100%{transform:rotate(0deg);}25%{transform:rotate(15deg);}75%{transform:rotate(-10deg);}}
+@keyframes zzz{0%{opacity:0;transform:translate(0,0) scale(0.5);}50%{opacity:1;transform:translate(10px,-15px) scale(1);}100%{opacity:0;transform:translate(20px,-30px) scale(1.2);}}
+
+/* ==================== 云朵+小马组合装饰 ==================== */
+.cloud-horse-deco{
+  position:absolute;pointer-events:none;z-index:1;
+}
+.cloud-horse-deco .cloud-body{
+  position:relative;display:inline-block;
+}
+.cloud-horse-deco .cloud-body svg{
+  filter:drop-shadow(0 4px 12px rgba(255,182,193,0.2));
+}
+
+/* 首页英雄区的大云朵+小马 */
+.hero-cloud-horse{
+  position:absolute;bottom:20px;right:5%;
+  animation:horseFloat 6s ease-in-out infinite;
+  z-index:2;pointer-events:none;
+}
+.hero-cloud-horse .horse-group{
+  position:relative;
+  animation:gentleBounce 3s ease-in-out infinite 0.5s;
+}
+
+/* 时光轴小马蹄印节点 */
+.timeline-dot.horse-hoof{
+  background:none;border:none;
+  width:22px;height:22px;
+  box-shadow:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;
+}
+
+/* 空状态场景插画 */
+.empty-scene{
+  display:flex;flex-direction:column;align-items:center;
+  padding:40px 20px;
+}
+.empty-scene .scene-illustration{
+  position:relative;width:180px;height:120px;margin-bottom:20px;
+}
+.empty-scene .scene-illustration .mini-cloud{
+  position:absolute;animation:cloudPuff 4s ease-in-out infinite;
+}
+.empty-scene .scene-illustration .mini-horse{
+  position:absolute;animation:horseFloat 5s ease-in-out infinite;
+  font-size:40px;
+}
+.empty-scene .scene-sparkles{
+  position:absolute;width:100%;height:100%;
+}
+.empty-scene .scene-sparkles .sparkle{
+  position:absolute;font-size:10px;
+  animation:sparkle 2s ease-in-out infinite;
+}
+.empty-scene .scene-sparkles .sparkle:nth-child(2){animation-delay:0.5s;}
+.empty-scene .scene-sparkles .sparkle:nth-child(3){animation-delay:1s;}
+.empty-scene .scene-sparkles .sparkle:nth-child(4){animation-delay:1.5s;}
+
+/* 页脚小马睡觉场景 */
+.footer-horse-scene{
+  position:relative;height:60px;margin-bottom:10px;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.footer-horse-scene .sleeping-horse{
+  font-size:32px;animation:gentleBounce 4s ease-in-out infinite;
+  position:relative;
+}
+.footer-horse-scene .zzz-bubble{
+  position:absolute;top:-10px;right:-20px;
+  font-size:14px;color:rgba(255,255,255,0.7);
+  animation:zzz 3s ease-in-out infinite;
+}
+.footer-horse-scene .zzz-bubble:nth-child(2){
+  animation-delay:1s;top:-20px;right:-30px;font-size:11px;
+}
+.footer-horse-scene .footer-cloud{
+  position:absolute;bottom:0;
+  opacity:0.5;animation:cloudFloat 8s ease-in-out infinite;
+}
+
+/* 页面切换彩蛋 — 小马跑过 */
+.horse-runner{
+  position:fixed;z-index:9998;pointer-events:none;
+  font-size:40px;
+  transition:none;
+}
+.horse-runner.running{
+  animation:horseRunAcross 1.5s ease-in-out forwards;
+}
+@keyframes horseRunAcross{
+  0%{left:-60px;bottom:60px;transform:scaleX(1) rotate(0deg);}
+  20%{bottom:80px;transform:scaleX(1) rotate(-5deg);}
+  50%{left:calc(50% - 20px);bottom:100px;transform:scaleX(1) rotate(0deg);}
+  80%{bottom:80px;transform:scaleX(1) rotate(5deg);}
+  100%{left:calc(100% + 60px);bottom:60px;transform:scaleX(1) rotate(0deg);}
+}
+
+/* 漂浮的小云朵粒子 */
+.floating-clouds{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;overflow:hidden;
+}
+.floating-clouds .fc{
+  position:absolute;opacity:0.08;
+  animation:cloudDrift linear infinite;
+}
+@keyframes cloudDrift{
+  0%{transform:translateX(-200px);}
+  100%{transform:translateX(calc(100vw + 200px));}
+}
+
+/* ==================== 导航栏 ==================== */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(12px);
+  border-bottom:2px solid #ffc8dd;
+  padding:0 40px;
+  height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 20px rgba(255,182,193,0.15);
+}
+.nav-logo{
+  font-size:22px;font-weight:800;
+  background:linear-gradient(135deg,#ff8fab,#ffc8dd);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  cursor:pointer;letter-spacing:1px;
+}
+.nav-logo::before{content:'☁️ ';}
+.nav-links{display:flex;gap:6px;align-items:center;}
+.nav-links a{
+  text-decoration:none;color:#8a7a8a;
+  font-size:14px;font-weight:600;
+  padding:8px 18px;border-radius:20px;
+  transition:all 0.3s;cursor:pointer;
+  border:1.5px solid transparent;
+}
+.nav-links a:hover,.nav-links a.active{
+  background:#fff0f5;color:#ff6b9d;
+  border-color:#ffc8dd;
+}
+.nav-links a.special-btn{
+  background:linear-gradient(135deg,#ff8fab,#ffc8dd);
+  color:#fff;border:none;
+}
+.nav-links a.special-btn:hover{
+  background:linear-gradient(135deg,#ff6b9d,#ffb3c6);
+  transform:translateY(-1px);box-shadow:0 4px 15px rgba(255,143,171,0.4);
+}
+
+/* 汉堡菜单按钮 */
+.hamburger{
+  display:none;
+  flex-direction:column;gap:5px;cursor:pointer;
+  padding:8px;border:none;background:none;z-index:1001;
+}
+.hamburger span{
+  width:22px;height:2.5px;border-radius:2px;
+  background:linear-gradient(135deg,#ff8fab,#ffc8dd);
+  transition:all 0.3s;
+}
+.hamburger.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px);}
+.hamburger.active span:nth-child(2){opacity:0;}
+.hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px);}
+
+/* 移动端菜单面板 */
+.mobile-menu{
+  display:none;position:fixed;top:64px;left:0;right:0;bottom:0;
+  background:rgba(255,255,255,0.98);
+  backdrop-filter:blur(16px);
+  z-index:999;
+  padding:20px 24px;
+  flex-direction:column;gap:6px;
+  animation:fadeInUp 0.3s ease;
+}
+.mobile-menu.show{display:flex;}
+.mobile-menu a{
+  text-decoration:none;color:#5a4a5a;
+  font-size:16px;font-weight:600;
+  padding:14px 20px;border-radius:14px;
+  transition:all 0.2s;cursor:pointer;
+  border:1.5px solid transparent;
+}
+.mobile-menu a:hover,.mobile-menu a.active{
+  background:#fff0f5;color:#ff6b9d;border-color:#ffc8dd;
+}
+.mobile-menu a.special-btn{
+  background:linear-gradient(135deg,#ff8fab,#ffc8dd);
+  color:#fff;border:none;text-align:center;
+  margin-top:10px;
+}
+
+/* ==================== 页面容器 ==================== */
+.page{display:none;padding-top:64px;min-height:100vh;}
+.page.active{display:block;animation:fadeInUp 0.5s ease;}
+
+/* ==================== 首页 Hero ==================== */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#fff5f9 0%,#fff0f5 30%,#fef9ff 60%,#f0f7ff 100%);
+  padding:60px 40px 40px;
+  min-height:calc(100vh - 64px);
+}
+.hero-content{
+  max-width:1200px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:60px;
+  align-items:center;
+}
+.hero-left{animation:slideInLeft 0.8s ease;}
+.hero-avatar{
+  width:100px;height:100px;border-radius:50%;
+  border:4px solid #ffc8dd;
+  object-fit:cover;cursor:pointer;
+  box-shadow:0 4px 20px rgba(255,182,193,0.3);
+  transition:transform 0.3s;
+  background:#fff0f5;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;position:relative;
+}
+.hero-avatar:hover{transform:scale(1.08);}
+.hero-avatar img{width:100%;height:100%;object-fit:cover;}
+.hero-avatar .placeholder-text{font-size:36px;line-height:1;position:absolute;}
+.avatar-actions{
+  display:none;position:absolute;top:100%;left:0;
+  margin-top:8px;gap:6px;z-index:10;
+}
+.hero-avatar:hover .avatar-actions{display:flex;}
+.avatar-action-btn{
+  padding:4px 10px;border-radius:12px;border:1px solid #ffc8dd;
+  background:#fff;color:#ff6b9d;font-size:11px;cursor:pointer;
+  white-space:nowrap;transition:all 0.2s;
+}
+.avatar-action-btn:hover{background:#ff6b9d;color:#fff;}
+.hero-greeting{
+  margin-top:24px;font-size:16px;color:#c9a0b8;
+  font-weight:500;
+}
+.hero-title{
+  margin-top:12px;font-size:42px;font-weight:900;
+  line-height:1.3;
+  background:linear-gradient(135deg,#ff6b9d,#ff8fab,#c9a0dc);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-subtitle{
+  margin-top:16px;font-size:15px;color:#a99aac;
+  line-height:1.8;max-width:400px;
+}
+.hero-buttons{margin-top:30px;display:flex;gap:14px;flex-wrap:wrap;}
+.btn-primary{
+  padding:12px 32px;border-radius:25px;border:none;
+  background:linear-gradient(135deg,#ff8fab,#ffc8dd);
+  color:#fff;font-size:15px;font-weight:700;
+  cursor:pointer;transition:all 0.3s;
+  box-shadow:0 4px 15px rgba(255,143,171,0.3);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(255,143,171,0.45);}
+.btn-secondary{
+  padding:12px 32px;border-radius:25px;
+  border:2px solid #ffc8dd;background:#fff;
+  color:#ff8fab;font-size:15px;font-weight:700;
+  cursor:pointer;transition:all 0.3s;
+}
+.btn-secondary:hover{background:#fff0f5;transform:translateY(-2px);}
+.hero-right{animation:slideInRight 0.8s ease 0.2s both;}
+.hero-image-frame{
+  background:#fff;border-radius:20px;
+  padding:12px;
+  box-shadow:0 8px 40px rgba(255,182,193,0.2);
+  border:2px solid #ffeef3;
+  overflow:hidden;position:relative;
+}
+.hero-carousel{
+  border-radius:14px;overflow:hidden;
+  height:360px;position:relative;
+}
+.hero-carousel-track{
+  display:flex;height:100%;
+  transition:transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.hero-carousel-slide{
+  min-width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#fff0f5,#f0f7ff);
+  font-size:60px;
+}
+.hero-carousel-slide img{width:100%;height:100%;object-fit:cover;}
+.carousel-dots{
+  position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
+  display:flex;gap:8px;
+}
+.carousel-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:rgba(255,255,255,0.5);cursor:pointer;
+  transition:all 0.3s;
+}
+.carousel-dot.active{background:#fff;width:24px;border-radius:4px;}
+.carousel-nav{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,0.8);border:none;
+  cursor:pointer;font-size:16px;color:#ff8fab;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;z-index:5;
+}
+.carousel-nav:hover{background:#fff;box-shadow:0 2px 10px rgba(255,143,171,0.3);}
+.carousel-nav.prev{left:10px;}
+.carousel-nav.next{right:10px;}
+
+/* ==================== 功能卡片区 ==================== */
+.features-section{
+  padding:60px 40px;
+  background:linear-gradient(180deg,#f0f7ff 0%,#fffbf0 100%);
+  position:relative;
+}
+.section-title{
+  text-align:center;font-size:28px;font-weight:800;
+  background:linear-gradient(135deg,#ff6b9d,#c9a0dc);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:8px;
+}
+.section-divider{
+  text-align:center;margin-bottom:40px;
+  font-size:20px;letter-spacing:6px;color:#ffc8dd;
+}
+.features-grid{
+  max-width:1000px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:24px;
+}
+.feature-card{
+  background:#fff;border-radius:16px;
+  padding:36px 28px;text-align:center;
+  border:2px solid #ffeef3;
+  transition:all 0.3s;cursor:pointer;
+  position:relative;overflow:hidden;
+}
+.feature-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;
+  height:3px;
+  background:linear-gradient(90deg,#ffc8dd,#bde0fe,#c9a0dc);
+  opacity:0;transition:opacity 0.3s;
+}
+.feature-card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 12px 35px rgba(255,182,193,0.2);
+}
+.feature-card:hover::before{opacity:1;}
+.feature-card:nth-child(1){border-top:3px solid #ffc8dd;}
+.feature-card:nth-child(2){border-top:3px solid #bde0fe;}
+.feature-card:nth-child(3){border-top:3px solid #c9a0dc;}
+.feature-icon{font-size:40px;margin-bottom:16px;}
+.feature-name{font-size:18px;font-weight:700;color:#5a4a5a;margin-bottom:10px;}
+.feature-desc{font-size:13px;color:#a99aac;line-height:1.7;}
+.feature-link{
+  display:inline-block;margin-top:14px;
+  font-size:13px;font-weight:600;
+  color:#ff8fab;cursor:pointer;
+}
+.feature-link:hover{text-decoration:underline;}
+
+/* ==================== 最新瞬间（滚动） ==================== */
+.moments-section{
+  padding:60px 0;
+  background:linear-gradient(180deg,#fffbf0 0%,#fff5f9 100%);
+  overflow:hidden;
+}
+.moments-section .section-title,.moments-section .section-divider{padding:0 40px;}
+.scroll-container{
+  width:100%;overflow:hidden;
+  padding:10px 0;
+}
+.scroll-track{
+  display:flex;gap:20px;
+  animation:scroll 30s linear infinite;
+  width:fit-content;
+}
+.scroll-track:hover{animation-play-state:paused;}
+.moment-card{
+  flex-shrink:0;width:240px;
+  background:#fff;border-radius:16px;
+  overflow:hidden;
+  border:2px solid #ffeef3;
+  transition:all 0.3s;
+  cursor:pointer;
+}
+.moment-card:hover{transform:translateY(-4px);box-shadow:0 8px 25px rgba(255,182,193,0.25);}
+.moment-thumb{
+  width:100%;height:180px;
+  background:linear-gradient(135deg,#fff0f5,#f0f7ff);
+  display:flex;align-items:center;justify-content:center;
+  font-size:48px;overflow:hidden;
+}
+.moment-thumb img{width:100%;height:100%;object-fit:cover;}
+.moment-info{padding:14px 16px;}
+.moment-date{font-size:11px;color:#c9a0b8;font-weight:600;}
+.moment-caption{font-size:14px;color:#5a4a5a;margin-top:4px;font-weight:600;line-height:1.5;}
+
+/* ==================== 时光轴页面 ==================== */
+.timeline-page{
+  background:linear-gradient(180deg,#fff5f9,#f0f7ff,#fffbf0);
+}
+.timeline-header{
+  text-align:center;padding:50px 40px 30px;
+}
+.timeline-container{
+  max-width:900px;margin:0 auto;
+  padding:0 40px 60px;
+  position:relative;
+}
+.timeline-line{
+  position:absolute;left:50%;top:0;bottom:0;
+  width:3px;background:linear-gradient(180deg,#ffc8dd,#bde0fe,#c9a0dc);
+  transform:translateX(-50%);border-radius:2px;
+}
+.timeline-add-btn{
+  display:block;margin:0 auto 40px;
+  padding:12px 28px;border-radius:25px;
+  background:linear-gradient(135deg,#ff8fab,#ffc8dd);
+  color:#fff;font-size:14px;font-weight:700;
+  border:none;cursor:pointer;
+  transition:all 0.3s;
+  box-shadow:0 4px 15px rgba(255,143,171,0.3);
+}
+.timeline-add-btn:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(255,143,171,0.45);}
+.timeline-item{
+  display:flex;align-items:flex-start;
+  margin-bottom:50px;position:relative;
+  animation:fadeInUp 0.5s ease;
+}
+.timeline-item:nth-child(odd){flex-direction:row;}
+.timeline-item:nth-child(even){flex-direction:row-reverse;}
+.timeline-dot{
+  position:absolute;left:50%;top:20px;
+  width:18px;height:18px;border-radius:50%;
+  background:#fff;border:4px solid #ffc8dd;
+  transform:translateX(-50%);z-index:2;
+  box-shadow:0 2px 8px rgba(255,200,221,0.4);
+}
+.timeline-card{
+  width:calc(50% - 40px);
+  background:#fff;border-radius:16px;
+  padding:24px;
+  border:2px solid #ffeef3;
+  box-shadow:0 4px 20px rgba(255,182,193,0.1);
+  transition:all 0.3s;
+  position:relative;
+}
+.timeline-card:hover{box-shadow:0 8px 30px rgba(255,182,193,0.2);transform:translateY(-3px);}
+.timeline-card-actions{
+  position:absolute;top:10px;right:10px;
+  display:flex;gap:4px;opacity:0;transition:opacity 0.2s;
+}
+.timeline-card:hover .timeline-card-actions{opacity:1;}
+.tl-action-btn{
+  width:32px;height:32px;border-radius:50%;
+  border:1px solid #ffc8dd;background:rgba(255,255,255,0.95);
+  cursor:pointer;font-size:13px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;z-index:11;
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+.tl-action-btn:hover{background:#ff6b9d;color:#fff;border-color:#ff6b9d;}
+.tl-action-btn.delete:hover{background:#ff4757;border-color:#ff4757;}
+.timeline-date-badge{
+  display:inline-block;
+  padding:4px 14px;border-radius:12px;
+  background:linear-gradient(135deg,#fff0f5,#ffeef3);
+  color:#ff6b9d;font-size:12px;font-weight:700;
+  margin-bottom:10px;border:1px solid #ffc8dd;
+}
+.timeline-card-title{
+  font-size:17px;font-weight:700;color:#5a4a5a;
+  margin-bottom:8px;
+}
+.timeline-card-text{
+  font-size:13px;color:#a99aac;line-height:1.7;
+  margin-bottom:12px;
+}
+.timeline-card-photo{
+  width:100%;border-radius:12px;overflow:hidden;
+  background:#fff0f5;
+  min-height:80px;display:flex;align-items:center;justify-content:center;
+  position:relative;cursor:pointer;
+}
+.timeline-card-photo img{width:100%;display:block;border-radius:12px;}
+.timeline-card-photo .upload-hint{
+  padding:30px;text-align:center;
+  font-size:13px;color:#c9a0b8;
+}
+.timeline-card-photo .upload-hint .icon{font-size:28px;display:block;margin-bottom:6px;}
+
+/* ==================== 照片墙页面 ==================== */
+.gallery-page{
+  background:linear-gradient(180deg,#fff5f9,#f0f7ff);
+}
+.gallery-header{
+  text-align:center;padding:50px 40px 20px;
+}
+.gallery-toolbar{
+  max-width:1100px;margin:0 auto;
+  padding:0 40px 20px;
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:12px;
+}
+.gallery-filters{display:flex;gap:8px;flex-wrap:wrap;}
+.filter-tag{
+  padding:7px 18px;border-radius:20px;
+  border:1.5px solid #ffc8dd;
+  background:#fff;color:#a99aac;
+  font-size:13px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;
+}
+.filter-tag:hover,.filter-tag.active{
+  background:linear-gradient(135deg,#ff8fab,#ffc8dd);
+  color:#fff;border-color:transparent;
+}
+.gallery-upload-btn{
+  padding:10px 24px;border-radius:20px;
+  background:linear-gradient(135deg,#ff8fab,#ffc8dd);
+  color:#fff;font-size:13px;font-weight:700;
+  border:none;cursor:pointer;transition:all 0.3s;
+}
+.gallery-upload-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(255,143,171,0.4);}
+.gallery-grid{
+  max-width:1100px;margin:0 auto;
+  padding:0 40px 60px;
+  display:flex;flex-wrap:wrap;gap:16px;
+  justify-content:flex-start;
+}
+.gallery-item{
+  width:calc(25% - 12px);
+  background:#fff;border-radius:14px;
+  overflow:hidden;border:2px solid #ffeef3;
+  transition:all 0.3s;position:relative;
+  animation:fadeInUp 0.4s ease;
+}
+@media(max-width:900px){
+  .gallery-item{width:calc(50% - 8px);}
+}
+@media(max-width:600px){
+  .gallery-item{width:100%;}
+}
+.gallery-item:hover{transform:translateY(-4px);box-shadow:0 8px 25px rgba(255,182,193,0.2);}
+.gallery-item-actions{
+  position:absolute;top:8px;right:8px;
+  display:flex;gap:6px;opacity:0;transition:opacity 0.2s;
+  z-index:10;
+}
+.gallery-item:hover .gallery-item-actions{opacity:1;}
+.gallery-item img{width:100%;height:200px;object-fit:cover;display:block;cursor:pointer;-webkit-touch-callout:none;user-select:none;}
+.timeline-card-photo img{-webkit-touch-callout:none;user-select:none;}
+.gallery-item-placeholder{
+  padding:40px 20px;text-align:center;
+  font-size:48px;
+  background:linear-gradient(135deg,#fff0f5,#f0f7ff);
+  min-height:150px;display:flex;align-items:center;justify-content:center;
+}
+.gallery-item-info{padding:12px 14px;}
+.gallery-item-tag{
+  display:inline-block;font-size:11px;font-weight:600;
+  padding:3px 10px;border-radius:10px;
+  background:#fff0f5;color:#ff8fab;
+  margin-bottom:6px;
+}
+.gallery-item-caption{font-size:13px;color:#5a4a5a;font-weight:600;line-height:1.5;}
+.gallery-item-date{font-size:11px;color:#c9a0b8;margin-top:4px;}
+
+/* ==================== 关于页面 ==================== */
+.about-page{
+  background:linear-gradient(180deg,#fff5f9,#fffbf0,#f0f7ff);
+}
+.about-header{text-align:center;padding:50px 40px 30px;}
+.about-content{
+  max-width:700px;margin:0 auto;
+  padding:0 40px 60px;
+}
+.about-profile-card{
+  background:#fff;border-radius:20px;
+  padding:40px;text-align:center;
+  border:2px solid #ffeef3;
+  box-shadow:0 8px 35px rgba(255,182,193,0.12);
+  margin-bottom:30px;
+}
+.about-avatar{
+  width:120px;height:120px;border-radius:50%;
+  border:5px solid #ffc8dd;margin:0 auto 20px;
+  overflow:hidden;cursor:pointer;
+  box-shadow:0 4px 20px rgba(255,182,193,0.3);
+  background:#fff0f5;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.about-avatar img{width:100%;height:100%;object-fit:cover;}
+.about-avatar .placeholder-text{font-size:48px;position:absolute;}
+.about-name{font-size:24px;font-weight:800;color:#5a4a5a;margin-bottom:8px;}
+.about-tagline{font-size:14px;color:#c9a0b8;margin-bottom:20px;line-height:1.7;}
+.about-info-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;
+  margin-top:24px;
+}
+.about-info-item{
+  background:linear-gradient(135deg,#fff0f5,#ffeef3);
+  border-radius:14px;padding:20px;
+  text-align:center;border:1px solid #ffeef3;
+}
+.about-info-label{font-size:12px;color:#c9a0b8;font-weight:600;margin-bottom:6px;}
+.about-info-value{font-size:16px;color:#5a4a5a;font-weight:700;}
+.about-story-card{
+  background:#fff;border-radius:20px;
+  padding:36px;border:2px solid #ffeef3;
+  box-shadow:0 4px 20px rgba(255,182,193,0.08);
+}
+.about-story-title{
+  font-size:20px;font-weight:800;color:#ff8fab;
+  margin-bottom:16px;
+}
+.about-story-text{
+  font-size:14px;color:#7a6a7a;line-height:2;
+}
+
+/* ==================== 可编辑元素 ==================== */
+[data-editable]{
+  cursor:text;position:relative;
+  transition:outline 0.2s;
+  border-radius:4px;
+}
+[data-editable]:hover{outline:2px dashed #ffc8dd;outline-offset:4px;}
+[data-editable]:focus{
+  outline:2px solid #ff8fab;outline-offset:4px;
+}
+[contenteditable="true"]{outline:2px solid #ff8fab;outline-offset:4px;}
+
+/* 手机端可编辑元素增加触摸区域 */
+@media(max-width:640px){
+  [data-editable]{
+    padding:4px 2px;
+    min-height:1.5em;
+  }
+  .gallery-item{
+    -webkit-touch-callout:none;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+}
+
+/* ==================== 弹窗 / 灯箱 ==================== */
+.modal-overlay{
+  display:none;position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.6);z-index:2000;
+  align-items:center;justify-content:center;
+  animation:fadeInUp 0.3s ease;
+}
+.modal-overlay.show{display:flex;}
+.modal-box{
+  background:#fff;border-radius:20px;
+  padding:36px;max-width:500px;width:90%;
+  position:relative;
+  box-shadow:0 20px 60px rgba(0,0,0,0.15);
+  animation:bounceIn 0.4s ease;
+}
+.modal-close{
+  position:absolute;top:14px;right:16px;
+  width:32px;height:32px;border-radius:50%;
+  border:none;background:#fff0f5;
+  cursor:pointer;font-size:16px;color:#ff6b9d;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.modal-close:hover{background:#ff6b9d;color:#fff;}
+.modal-title{font-size:20px;font-weight:800;color:#5a4a5a;margin-bottom:20px;}
+.modal-field{margin-bottom:16px;}
+.modal-field label{display:block;font-size:13px;font-weight:600;color:#8a7a8a;margin-bottom:6px;}
+.modal-field input,.modal-field textarea,.modal-field select{
+  width:100%;padding:10px 14px;border-radius:12px;
+  border:2px solid #ffeef3;font-size:14px;
+  color:#5a4a5a;background:#fff;
+  transition:border-color 0.2s;font-family:inherit;
+}
+.modal-field input:focus,.modal-field textarea:focus,.modal-field select:focus{
+  outline:none;border-color:#ff8fab;
+}
+.modal-field textarea{resize:vertical;min-height:80px;}
+.modal-submit{
+  width:100%;padding:12px;border-radius:14px;
+  background:linear-gradient(135deg,#ff8fab,#ffc8dd);
+  color:#fff;font-size:15px;font-weight:700;
+  border:none;cursor:pointer;transition:all 0.3s;
+  margin-top:8px;
+}
+.modal-submit:hover{box-shadow:0 4px 15px rgba(255,143,171,0.4);}
+
+/* 灯箱 */
+.lightbox{
+  display:none;position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.85);z-index:3000;
+  align-items:center;justify-content:center;
+  flex-direction:column;
+}
+.lightbox.show{display:flex;}
+.lightbox img{max-width:90%;max-height:80vh;border-radius:12px;object-fit:contain;}
+.lightbox-close{
+  position:absolute;top:20px;right:24px;
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(255,255,255,0.2);border:none;
+  color:#fff;font-size:20px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.lightbox-close:hover{background:rgba(255,255,255,0.35);}
+.lightbox-actions{
+  display:flex;gap:12px;margin-top:20px;
+}
+.lightbox-action-btn{
+  padding:8px 20px;border-radius:20px;
+  border:1.5px solid rgba(255,255,255,0.4);
+  background:rgba(255,255,255,0.1);
+  color:#fff;font-size:13px;cursor:pointer;
+  transition:all 0.2s;
+}
+.lightbox-action-btn:hover{background:rgba(255,255,255,0.25);}
+.lightbox-action-btn.delete:hover{background:rgba(255,75,87,0.6);border-color:#ff4b57;}
+
+/* ==================== 页脚 ==================== */
+.site-footer{
+  background:linear-gradient(135deg,#ffc8dd,#ffb3c6);
+  color:#fff;padding:40px;
+  position:relative;
+}
+.footer-content{
+  max-width:1000px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:30px;
+}
+.footer-col h3{font-size:15px;font-weight:700;margin-bottom:12px;}
+.footer-col p,.footer-col a{font-size:13px;color:rgba(255,255,255,0.85);line-height:2;text-decoration:none;display:block;}
+.footer-col a:hover{color:#fff;}
+.footer-bottom{
+  text-align:center;margin-top:30px;padding-top:20px;
+  border-top:1px solid rgba(255,255,255,0.3);
+  font-size:12px;color:rgba(255,255,255,0.7);
+}
+.footer-deco{position:absolute;font-size:16px;opacity:0.4;}
+
+/* ==================== 提示消息 ==================== */
+.toast{
+  position:fixed;bottom:30px;left:50%;transform:translateX(-50%);
+  padding:12px 28px;border-radius:25px;
+  background:#fff;color:#5a4a5a;
+  font-size:14px;font-weight:600;
+  box-shadow:0 4px 20px rgba(0,0,0,0.12);
+  border:2px solid #ffc8dd;
+  z-index:5000;
+  animation:bounceIn 0.4s ease;
+  display:none;
+}
+.toast.show{display:block;}
+
+/* ==================== 右键菜单 ==================== */
+.ctx-menu-item:hover{background:#fff0f5;}
+#ctxMenu{animation:fadeInUp 0.15s ease;}
+
+/* ==================== 空状态 ==================== */
+.empty-state{
+  text-align:center;padding:80px 40px;
+  color:#c9a0b8;
+}
+.empty-state .icon{font-size:64px;margin-bottom:16px;}
+.empty-state p{font-size:15px;line-height:1.8;}
+
+/* ==================== 响应式 ==================== */
+@media(max-width:900px){
+  .hero-content{grid-template-columns:1fr;gap:30px;}
+  .hero-right{order:-1;}
+  .features-grid{grid-template-columns:1fr;}
+  .gallery-grid{columns:2;}
+  .about-info-grid{grid-template-columns:1fr;}
+  .footer-content{grid-template-columns:1fr;text-align:center;}
+  .timeline-line{left:20px;}
+  .timeline-item,.timeline-item:nth-child(even){flex-direction:row;}
+  .timeline-dot{left:20px;}
+  .timeline-card{width:calc(100% - 50px);margin-left:50px;}
+}
+@media(max-width:640px){
+  /* 汉堡菜单 */
+  .nav-links{display:none!important;}
+  .hamburger{display:flex;}
+
+  .navbar{padding:0 16px;}
+  .hero{padding:24px 16px 20px;}
+  .hero-title{font-size:26px;}
+  .hero-subtitle{font-size:14px;}
+  .hero-avatar{width:80px;height:80px;}
+  .hero-buttons{margin-top:20px;}
+  .btn-primary,.btn-secondary{padding:10px 22px;font-size:14px;}
+  .hero-carousel{height:240px;}
+
+  /* Hero 小马装饰在手机上缩小 */
+  .hero-cloud-horse{right:-5%;bottom:10px;transform:scale(0.65);}
+  .hero-cloud-horse .horse-group{transform:scale(0.9);}
+  .footer-horse-scene .sleeping-horse{font-size:24px;}
+
+  /* 功能卡片 */
+  .features-section,.moments-section{padding:32px 16px;}
+  .feature-card{padding:24px 20px;}
+  .features-grid{gap:14px;}
+  .section-title{font-size:22px;}
+
+  /* 时光轴 */
+  .timeline-header{padding:30px 16px 16px;}
+  .timeline-container{padding:0 16px 40px;}
+  .timeline-card{width:calc(100% - 44px);margin-left:44px;padding:16px;}
+  .timeline-date-badge{font-size:11px;padding:3px 10px;}
+  .timeline-card-title{font-size:15px;}
+  .timeline-card-text{font-size:12px;}
+
+  /* 时光轴操作按钮 - 手机上始终可见 */
+  .timeline-card-actions{opacity:1!important;}
+  .tl-action-btn{width:28px;height:28px;font-size:12px;}
+
+  /* 照片墙 */
+  .gallery-header{padding:30px 16px 16px;}
+  .gallery-toolbar{padding:0 16px 14px;flex-direction:column;align-items:stretch;}
+  .gallery-filters{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;}
+  .filter-tag{padding:6px 14px;font-size:12px;white-space:nowrap;}
+  .gallery-grid{padding:0 16px 40px;gap:10px;}
+  .gallery-item{width:calc(50% - 5px);}
+  .gallery-item img{height:140px;}
+  .gallery-item-info{padding:8px 10px;}
+  .gallery-item-caption{font-size:12px;}
+
+  /* 关于页 */
+  .about-header{padding:30px 16px 16px;}
+  .about-content{padding:0 16px 40px;}
+  .about-profile-card{padding:24px 16px;}
+  .about-avatar{width:90px;height:90px;}
+  .about-name{font-size:20px;}
+  .about-story-card{padding:24px 16px;}
+  .about-info-grid{gap:10px;}
+  .about-info-item{padding:14px 10px;}
+
+  /* 弹窗 */
+  .modal-box{padding:24px 20px;border-radius:16px;}
+  .modal-title{font-size:18px;}
+
+  /* 灯箱 */
+  .lightbox-actions{flex-direction:column;gap:8px;width:100%;padding:0 20px;}
+  .lightbox-action-btn{padding:12px;text-align:center;}
+  .lightbox-close{top:12px;right:12px;width:36px;height:36px;}
+
+  /* 页脚 */
+  .site-footer{padding:24px 16px;}
+  .footer-content{gap:16px;}
+
+  /* Toast */
+  .toast{bottom:20px;padding:10px 20px;font-size:13px;}
+
+  /* 长按菜单动画 */
+  .ctx-menu-item{padding:12px 20px!important;}
+
+  /* 滚动卡片宽度适配 */
+  .moment-card{width:200px;}
+  .moment-thumb{height:140px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 导航栏 ==================== -->
+<nav class="navbar">
+  <div class="nav-logo" onclick="showPageWithHorse('home')">小云朵的成长日记</div>
+  <div class="nav-links">
+    <a onclick="showPageWithHorse('home')" class="active" data-page="home">首页</a>
+    <a onclick="showPageWithHorse('timeline')" data-page="timeline">时光轴</a>
+    <a onclick="showPageWithHorse('gallery')" data-page="gallery">照片墙</a>
+    <a onclick="showPageWithHorse('about')" data-page="about">关于</a>
+    <a class="special-btn" onclick="showPageWithHorse('gallery')">📷 上传照片</a>
+  </div>
+  <div class="hamburger" id="hamburgerBtn" onclick="toggleMobileMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- 手机端下拉菜单 -->
+<div class="mobile-menu" id="mobileMenu">
+  <a onclick="showPageWithHorse('home');closeMobileMenu();" class="active" data-page="home">🏠 首页</a>
+  <a onclick="showPageWithHorse('timeline');closeMobileMenu();" data-page="timeline">🕰️ 时光轴</a>
+  <a onclick="showPageWithHorse('gallery');closeMobileMenu();" data-page="gallery">📸 照片墙</a>
+  <a onclick="showPageWithHorse('about');closeMobileMenu();" data-page="about">🌟 关于</a>
+  <a class="special-btn" onclick="showPageWithHorse('gallery');closeMobileMenu();setTimeout(openGalleryUploadModal,300);">📷 上传照片</a>
+</div>
+
+<!-- ==================== 首页 ==================== -->
+<div class="page active" id="page-home">
+  <!-- 装饰 -->
+  <div style="position:absolute;top:100px;left:40px;" class="deco-heart">💕</div>
+  <div style="position:absolute;top:160px;left:80px;" class="deco-flower">🌸</div>
+  <div style="position:absolute;top:200px;right:60px;" class="deco-star">⭐</div>
+  <div style="position:absolute;top:320px;left:30px;" class="deco-heart">💗</div>
+  <div style="position:absolute;top:400px;right:100px;" class="deco-flower">🌷</div>
+  
+  <!-- Hero -->
+  <section class="hero">
+    <!-- 飘动云朵装饰 -->
+    <svg style="position:absolute;top:80px;left:-20px;opacity:0.2;animation:cloudFloat 8s ease-in-out infinite;" width="180" height="80" viewBox="0 0 180 80"><ellipse cx="90" cy="50" rx="80" ry="30" fill="#ffc8dd"/><ellipse cx="50" cy="40" rx="50" ry="25" fill="#ffc8dd"/><ellipse cx="130" cy="40" rx="50" ry="25" fill="#ffc8dd"/></svg>
+    <svg style="position:absolute;top:180px;right:-30px;opacity:0.15;animation:cloudFloat 10s ease-in-out infinite 2s;" width="220" height="90" viewBox="0 0 220 90"><ellipse cx="110" cy="55" rx="90" ry="35" fill="#bde0fe"/><ellipse cx="60" cy="45" rx="55" ry="28" fill="#bde0fe"/><ellipse cx="160" cy="45" rx="55" ry="28" fill="#bde0fe"/></svg>
+    <svg style="position:absolute;bottom:40px;left:10%;opacity:0.12;animation:cloudFloat 12s ease-in-out infinite 4s;" width="160" height="70" viewBox="0 0 160 70"><ellipse cx="80" cy="45" rx="70" ry="25" fill="#c9a0dc"/><ellipse cx="45" cy="35" rx="45" ry="22" fill="#c9a0dc"/><ellipse cx="115" cy="35" rx="45" ry="22" fill="#c9a0dc"/></svg>
+
+    <!-- 可爱小马骑云朵 (CSS+SVG 插画) -->
+    <div class="hero-cloud-horse" id="heroCloudHorse">
+      <div class="horse-group">
+        <!-- 云朵座驾 -->
+        <svg width="160" height="65" viewBox="0 0 160 65" style="filter:drop-shadow(0 6px 16px rgba(255,182,193,0.3));">
+          <ellipse cx="80" cy="42" rx="72" ry="22" fill="#fff" opacity="0.95"/>
+          <ellipse cx="45" cy="35" rx="40" ry="20" fill="#fff" opacity="0.9"/>
+          <ellipse cx="110" cy="33" rx="45" ry="22" fill="#fff" opacity="0.92"/>
+          <ellipse cx="75" cy="28" rx="35" ry="18" fill="#fff" opacity="0.88"/>
+          <!-- 云朵腮红 -->
+          <ellipse cx="40" cy="45" rx="12" ry="6" fill="#ffc8dd" opacity="0.3"/>
+          <ellipse cx="120" cy="44" rx="10" ry="5" fill="#ffc8dd" opacity="0.25"/>
+        </svg>
+        <!-- 小马 (SVG 手绘风) -->
+        <svg width="60" height="55" viewBox="0 0 60 55" style="position:absolute;top:-38px;left:50%;transform:translateX(-50%);">
+          <!-- 身体 -->
+          <ellipse cx="30" cy="38" rx="18" ry="13" fill="#c9a0dc"/>
+          <!-- 头 -->
+          <ellipse cx="46" cy="22" rx="10" ry="9" fill="#d4b0e8"/>
+          <!-- 耳朵 -->
+          <polygon points="42,14 46,4 50,14" fill="#c9a0dc"/>
+          <polygon points="44,13 46,7 48,13" fill="#ffb3c6" opacity="0.6"/>
+          <!-- 眼睛 -->
+          <circle cx="49" cy="21" r="2.5" fill="#5a4a5a"/>
+          <circle cx="50" cy="20" r="1" fill="#fff"/>
+          <!-- 鼻子 -->
+          <circle cx="54" cy="24" r="1.2" fill="#ff8fab" opacity="0.6"/>
+          <!-- 腮红 -->
+          <ellipse cx="50" cy="26" rx="4" ry="2.5" fill="#ffc8dd" opacity="0.5"/>
+          <!-- 鬃毛 -->
+          <path d="M36,20 Q32,12 38,8 Q42,5 40,15 Q38,18 36,20Z" fill="#ff8fab" opacity="0.8">
+            <animateTransform attributeName="transform" type="rotate" values="-2,36,20;3,36,20;-2,36,20" dur="3s" repeatCount="indefinite"/>
+          </path>
+          <path d="M38,24 Q34,18 39,14 Q43,11 41,20 Q39,22 38,24Z" fill="#ffc8dd" opacity="0.7">
+            <animateTransform attributeName="transform" type="rotate" values="1,38,24;-2,38,24;1,38,24" dur="3.5s" repeatCount="indefinite"/>
+          </path>
+          <!-- 尾巴 -->
+          <path d="M12,35 Q4,30 6,38 Q8,44 12,40Z" fill="#ff8fab" opacity="0.7">
+            <animateTransform attributeName="transform" type="rotate" values="-10,12,35;10,12,35;-10,12,35" dur="2.5s" repeatCount="indefinite"/>
+          </path>
+          <!-- 腿 -->
+          <rect x="18" y="46" width="4" height="9" rx="2" fill="#b08cc4"/>
+          <rect x="26" y="47" width="4" height="8" rx="2" fill="#b08cc4"/>
+          <rect x="34" y="47" width="4" height="8" rx="2" fill="#b08cc4"/>
+          <rect x="38" y="45" width="4" height="9" rx="2" fill="#b08cc4"/>
+        </svg>
+        <!-- 小星星装饰 -->
+        <div style="position:absolute;top:-50px;left:15px;font-size:12px;color:#ffd166;animation:sparkle 2.5s ease-in-out infinite;">✦</div>
+        <div style="position:absolute;top:-55px;right:20px;font-size:9px;color:#ff8fab;animation:sparkle 3s ease-in-out infinite 0.8s;">✦</div>
+        <div style="position:absolute;top:-40px;left:55px;font-size:8px;color:#bde0fe;animation:sparkle 2s ease-in-out infinite 1.5s;">✧</div>
+      </div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-left">
+        <div class="hero-avatar" id="heroAvatar" onclick="triggerAvatarUpload()">
+          <span class="placeholder-text">👶</span>
+        </div>
+        <div class="hero-greeting" data-editable="hero-greeting" ondblclick="makeEditable(this)">欢迎来到</div>
+        <h1 class="hero-title" data-editable="hero-title" ondblclick="makeEditable(this)">小云朵的成长日记</h1>
+        <p class="hero-subtitle" data-editable="hero-subtitle" ondblclick="makeEditable(this)">记录每一个温暖的瞬间，珍藏每一份成长的喜悦。这里是属于小云朵的小小世界 ☁️</p>
+        <div class="hero-buttons">
+          <button class="btn-primary" onclick="showPageWithHorse('timeline')">🕰️ 浏览时光轴</button>
+          <button class="btn-secondary" onclick="showPageWithHorse('gallery')">🖼️ 探索照片墙</button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-image-frame">
+          <div class="hero-carousel" id="heroCarousel">
+            <div class="hero-carousel-track" id="carouselTrack"></div>
+            <button class="carousel-nav prev" onclick="carouselPrev()">‹</button>
+            <button class="carousel-nav next" onclick="carouselNext()">›</button>
+            <div class="carousel-dots" id="carouselDots"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 功能卡片 -->
+  <section class="features-section">
+    <!-- 小云朵装饰 -->
+    <svg style="position:absolute;top:20px;right:10%;opacity:0.1;animation:cloudFloat 9s ease-in-out infinite;" width="120" height="50" viewBox="0 0 120 50"><ellipse cx="60" cy="30" rx="55" ry="20" fill="#ffc8dd"/><ellipse cx="35" cy="25" rx="30" ry="15" fill="#ffc8dd"/><ellipse cx="85" cy="25" rx="30" ry="15" fill="#ffc8dd"/></svg>
+    <svg style="position:absolute;bottom:30px;left:5%;opacity:0.08;animation:cloudFloat 11s ease-in-out infinite 3s;" width="100" height="45" viewBox="0 0 100 45"><ellipse cx="50" cy="28" rx="45" ry="18" fill="#bde0fe"/><ellipse cx="30" cy="22" rx="25" ry="13" fill="#bde0fe"/></svg>
+    <!-- 小马蹄印装饰 -->
+    <div style="position:absolute;top:40px;left:8%;font-size:20px;opacity:0.1;transform:rotate(-15deg);">🐾</div>
+    <div style="position:absolute;bottom:50px;right:8%;font-size:16px;opacity:0.1;transform:rotate(10deg);">🐾</div>
+
+    <div class="section-title" data-editable="features-title" ondblclick="makeEditable(this)">发现更多美好</div>
+    <div class="section-divider">~ 🐴 ✿ 🐴 ~</div>
+    <div class="features-grid">
+      <div class="feature-card" onclick="showPageWithHorse('timeline')">
+        <div class="feature-icon">🌈</div>
+        <div class="feature-name">成长时光轴</div>
+        <div class="feature-desc">从呱呱坠地到蹒跚学步，按时间线记录每一个珍贵瞬间</div>
+        <div class="feature-link">查看更多 →</div>
+      </div>
+      <div class="feature-card" onclick="showPageWithHorse('gallery')">
+        <div class="feature-icon">📸</div>
+        <div class="feature-name">精美照片墙</div>
+        <div class="feature-desc">欣赏精选照片的可爱瞬间，每一张都是独一无二的回忆</div>
+        <div class="feature-link">浏览照片 →</div>
+      </div>
+      <div class="feature-card" onclick="showPageWithHorse('about')">
+        <div class="feature-icon">📖</div>
+        <div class="feature-name">温馨故事</div>
+        <div class="feature-desc">阅读关于小云朵的有趣小故事和成长里程碑</div>
+        <div class="feature-link">阅读更多 →</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 最新瞬间（自动滚动） -->
+  <section class="moments-section">
+    <div class="section-title" data-editable="moments-title" ondblclick="makeEditable(this)">最新瞬间</div>
+    <div class="section-divider">~ 🐴 ☁️ 🐴 ~</div>
+    <div class="scroll-container">
+      <div class="scroll-track" id="scrollTrack"></div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="site-footer">
+    <div class="footer-deco" style="top:15px;left:30px;">☁️</div>
+    <div class="footer-deco" style="bottom:15px;right:30px;">☁️</div>
+    <!-- 页脚小马睡觉场景 -->
+    <div class="footer-horse-scene">
+      <div class="footer-cloud" style="left:calc(50% - 70px);">
+        <svg width="140" height="40" viewBox="0 0 140 40"><ellipse cx="70" cy="25" rx="65" ry="15" fill="rgba(255,255,255,0.3)"/><ellipse cx="40" cy="20" rx="35" ry="12" fill="rgba(255,255,255,0.25)"/><ellipse cx="100" cy="20" rx="38" ry="12" fill="rgba(255,255,255,0.28)"/></svg>
+      </div>
+      <div class="sleeping-horse">
+        🐴💤
+        <span class="zzz-bubble">z</span>
+        <span class="zzz-bubble">z</span>
+      </div>
+    </div>
+    <div class="footer-content">
+      <div class="footer-col">
+        <h3>☁️ 小云朵的成长日记</h3>
+        <p>用爱记录，用心珍藏</p>
+        <p style="margin-top:4px;">🐴 小马陪你一起长大</p>
+      </div>
+      <div class="footer-col">
+        <h3>快速导航</h3>
+        <a onclick="showPageWithHorse('home')">首页</a>
+        <a onclick="showPageWithHorse('timeline')">时光轴</a>
+        <a onclick="showPageWithHorse('gallery')">照片墙</a>
+      </div>
+      <div class="footer-col">
+        <h3>☁️ 🐴 ❤️</h3>
+        <p>Made with 💕 by 小云朵和小马</p>
+        <p style="margin-top:4px;opacity:0.7;">愿每一天都像骑在云上一样快乐</p>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 小云朵的成长日记 · 小马和云朵 All Rights Reserved 🐴☁️</div>
+  </footer>
+</div>
+
+<!-- ==================== 时光轴页面 ==================== -->
+<div class="page" id="page-timeline">
+  <div class="timeline-page">
+    <div class="timeline-header">
+      <div class="section-title">🕰️ 成长时光轴</div>
+      <div class="section-divider">~ 🐴 ☁️ 🐴 ~</div>
+      <p style="color:#a99aac;font-size:14px;">记录每一个重要时刻，见证小云朵的成长旅程</p>
+    </div>
+    <div class="timeline-container">
+      <div class="timeline-line"></div>
+      <button class="timeline-add-btn" onclick="openTimelineModal()">✨ 添加新时刻</button>
+      <div id="timelineList"></div>
+      <div class="empty-state" id="timelineEmpty" style="display:none;">
+        <div class="empty-scene">
+          <div class="scene-illustration">
+            <div class="mini-cloud" style="top:10px;left:20px;">
+              <svg width="80" height="35" viewBox="0 0 80 35"><ellipse cx="40" cy="22" rx="36" ry="13" fill="#ffeef3"/><ellipse cx="22" cy="17" rx="20" ry="11" fill="#fff0f5"/><ellipse cx="58" cy="17" rx="22" ry="11" fill="#ffeef3"/></svg>
+            </div>
+            <div class="mini-horse" style="top:5px;left:65px;">🐴</div>
+            <div class="mini-cloud" style="top:55px;right:10px;">
+              <svg width="60" height="28" viewBox="0 0 60 28"><ellipse cx="30" cy="18" rx="28" ry="10" fill="#e8f0fe"/><ellipse cx="18" cy="14" rx="15" ry="8" fill="#f0f7ff"/></svg>
+            </div>
+            <div class="scene-sparkles">
+              <div class="sparkle" style="top:0;left:50px;color:#ffd166;">✦</div>
+              <div class="sparkle" style="top:30px;left:10px;color:#ff8fab;">✧</div>
+              <div class="sparkle" style="top:50px;left:80px;color:#bde0fe;">✦</div>
+              <div class="sparkle" style="top:15px;right:30px;color:#c9a0dc;">✧</div>
+            </div>
+          </div>
+        </div>
+        <p style="color:#c9a0b8;font-size:15px;line-height:1.8;">时光轴还是空的哦～<br>小马在云上等你添加第一个成长时刻呢！🐴☁️</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 照片墙页面 ==================== -->
+<div class="page" id="page-gallery">
+  <div class="gallery-page">
+    <div class="gallery-header">
+      <div class="section-title">📸 照片墙</div>
+      <div class="section-divider">~ ☁️ 🐴 ☁️ ~</div>
+    </div>
+    <div class="gallery-toolbar">
+      <div class="gallery-filters">
+        <span class="filter-tag active" onclick="filterGallery('all',this)">全部</span>
+        <span class="filter-tag" onclick="filterGallery('日常',this)">🌈 日常</span>
+        <span class="filter-tag" onclick="filterGallery('生日',this)">🎂 生日</span>
+        <span class="filter-tag" onclick="filterGallery('旅行',this)">✈️ 旅行</span>
+        <span class="filter-tag" onclick="filterGallery('里程碑',this)">🏆 里程碑</span>
+        <span class="filter-tag" onclick="filterGallery('第一次',this)">⭐ 第一次</span>
+      </div>
+      <button class="gallery-upload-btn" onclick="openGalleryUploadModal()">📷 上传照片</button>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+    <div class="empty-state" id="galleryEmpty" style="display:none;">
+      <div class="empty-scene">
+        <div class="scene-illustration">
+          <div class="mini-cloud" style="top:0;left:10px;">
+            <svg width="90" height="40" viewBox="0 0 90 40"><ellipse cx="45" cy="26" rx="40" ry="14" fill="#ffeef3"/><ellipse cx="25" cy="20" rx="24" ry="12" fill="#fff0f5"/><ellipse cx="65" cy="20" rx="25" ry="12" fill="#ffeef3"/></svg>
+          </div>
+          <div class="mini-horse" style="top:-5px;left:50px;font-size:36px;">🐴</div>
+          <div class="mini-cloud" style="bottom:5px;right:15px;">
+            <svg width="50" height="24" viewBox="0 0 50 24"><ellipse cx="25" cy="15" rx="22" ry="9" fill="#e8f0fe"/><ellipse cx="15" cy="11" rx="12" ry="7" fill="#f0f7ff"/></svg>
+          </div>
+          <div style="position:absolute;top:20px;left:120px;font-size:20px;animation:gentleBounce 2s ease-in-out infinite;">📷</div>
+          <div class="scene-sparkles">
+            <div class="sparkle" style="top:5px;left:40px;color:#ffd166;">✦</div>
+            <div class="sparkle" style="top:40px;left:5px;color:#ff8fab;">✧</div>
+            <div class="sparkle" style="top:25px;right:5px;color:#bde0fe;">✦</div>
+            <div class="sparkle" style="top:60px;left:90px;color:#c9a0dc;">✧</div>
+          </div>
+        </div>
+      </div>
+      <p style="color:#c9a0b8;font-size:15px;line-height:1.8;">还没有照片哦～<br>小马想看照片呢，快上传吧！🐴☁️📷</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 关于页面 ==================== -->
+<div class="page" id="page-about">
+  <div class="about-page">
+    <div class="about-header">
+      <div class="section-title">🌟 关于小云朵</div>
+      <div class="section-divider">~ ☁️ 🐴 ✿ ~</div>
+    </div>
+    <div class="about-content">
+      <div class="about-profile-card">
+        <div class="about-avatar" onclick="triggerAvatarUpload()">
+          <span class="placeholder-text">👶</span>
+        </div>
+        <div class="about-name" data-editable="about-name" ondblclick="makeEditable(this)">小云朵</div>
+        <div class="about-tagline" data-editable="about-tagline" ondblclick="makeEditable(this)">一个充满好奇心的小家伙，喜欢探索世界的每一个角落 ☁️</div>
+        <div class="about-info-grid">
+          <div class="about-info-item">
+            <div class="about-info-label">生日</div>
+            <div class="about-info-value" data-editable="about-birthday" ondblclick="makeEditable(this)">2024.01.01</div>
+          </div>
+          <div class="about-info-item">
+            <div class="about-info-label">星座</div>
+            <div class="about-info-value" data-editable="about-zodiac" ondblclick="makeEditable(this)">摩羯座 ♑</div>
+          </div>
+          <div class="about-info-item">
+            <div class="about-info-label">最爱的事</div>
+            <div class="about-info-value" data-editable="about-love" ondblclick="makeEditable(this)">看绘本 📚</div>
+          </div>
+          <div class="about-info-item">
+            <div class="about-info-label">性格</div>
+            <div class="about-info-value" data-editable="about-personality" ondblclick="makeEditable(this)">活泼开朗 🌞</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-story-card">
+        <div class="about-story-title" data-editable="about-story-title" ondblclick="makeEditable(this)">📝 成长寄语</div>
+        <div class="about-story-text" data-editable="about-story-text" ondblclick="makeEditable(this)">亲爱的小云朵，你是我们生命中最美好的礼物。看着你一天天长大，从第一次翻身、第一次叫妈妈、到第一次迈出小脚步……每一个瞬间都让我们无比感动。<br><br>希望你永远保持这份好奇心和勇气，快乐健康地成长。无论未来的路有多远，爸爸妈妈永远是你最坚实的后盾。<br><br>爱你的爸爸妈妈 💕</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 弹窗：添加时光轴 ==================== -->
+<div class="modal-overlay" id="timelineModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('timelineModal')">✕</button>
+    <div class="modal-title">✨ 添加新时刻</div>
+    <div class="modal-field">
+      <label>📅 日期</label>
+      <input type="date" id="tlDate">
+    </div>
+    <div class="modal-field">
+      <label>📝 标题</label>
+      <input type="text" id="tlTitle" placeholder="比如：第一次叫妈妈">
+    </div>
+    <div class="modal-field">
+      <label>💬 描述</label>
+      <textarea id="tlDesc" placeholder="记录下这个温暖的时刻..."></textarea>
+    </div>
+    <div class="modal-field">
+      <label>📷 照片（可选）</label>
+      <input type="file" id="tlPhoto" accept="image/*">
+    </div>
+    <button class="modal-submit" onclick="addTimelineItem()">💾 保存</button>
+  </div>
+</div>
+
+<!-- ==================== 弹窗：上传照片 ==================== -->
+<div class="modal-overlay" id="galleryModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('galleryModal')">✕</button>
+    <div class="modal-title">📷 上传照片</div>
+    <div class="modal-field">
+      <label>选择照片</label>
+      <input type="file" id="galPhoto" accept="image/*" multiple>
+    </div>
+    <div class="modal-field">
+      <label>分类标签</label>
+      <select id="galTag">
+        <option value="日常">🌈 日常</option>
+        <option value="生日">🎂 生日</option>
+        <option value="旅行">✈️ 旅行</option>
+        <option value="里程碑">🏆 里程碑</option>
+        <option value="第一次">⭐ 第一次</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label>说明文字</label>
+      <input type="text" id="galCaption" placeholder="给照片写一句话...">
+    </div>
+    <button class="modal-submit" onclick="addGalleryItems()">💾 上传</button>
+  </div>
+</div>
+
+<!-- ==================== 灯箱 ==================== -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" id="lightbox-close" onclick="closeLightbox(event)">✕</button>
+  <img id="lightboxImg" src="" alt="">
+  <div class="lightbox-actions">
+    <button class="lightbox-action-btn" id="lbReplaceBtn">🔄 替换照片</button>
+    <button class="lightbox-action-btn delete" id="lbDeleteBtn">🗑️ 删除照片</button>
+  </div>
+</div>
+
+<!-- 隐藏文件输入 -->
+<input type="file" id="hiddenAvatarInput" accept="image/*" style="display:none;" onchange="handleAvatarUpload(this)">
+
+<!-- 自定义右键菜单 -->
+<div id="ctxMenu" style="display:none;position:fixed;z-index:9999;background:#fff;border-radius:12px;box-shadow:0 6px 30px rgba(0,0,0,0.18);border:1px solid #ffeef3;padding:6px 0;min-width:150px;">
+  <div class="ctx-menu-item" id="ctxView" style="padding:10px 20px;cursor:pointer;font-size:14px;color:#5a4a5a;display:flex;align-items:center;gap:8px;">🔍 查看大图</div>
+  <div class="ctx-menu-item" id="ctxReplace" style="padding:10px 20px;cursor:pointer;font-size:14px;color:#5a4a5a;display:flex;align-items:center;gap:8px;">🔄 替换照片</div>
+  <div style="height:1px;background:#ffeef3;margin:0 12px;"></div>
+  <div class="ctx-menu-item" id="ctxDelete" style="padding:10px 20px;cursor:pointer;font-size:14px;color:#ff4757;display:flex;align-items:center;gap:8px;">🗑️ 删除照片</div>
+</div>
+
+<!-- 提示 -->
+<div class="toast" id="toast"></div>
+
+<!-- 浮动云朵粒子层 -->
+<div class="floating-clouds" id="floatingClouds"></div>
+
+<!-- 页面切换小马彩蛋 -->
+<div class="horse-runner" id="horseRunner" style="display:none;">🐴💨</div>
+
+<script>
+/* ==================== 数据管理 ==================== */
+const STORAGE_KEYS = {
+  timeline: 'cloud_diary_timeline',
+  gallery: 'cloud_diary_gallery',
+  avatar: 'cloud_diary_avatar',
+  editable: 'cloud_diary_editable',
+  carouselPhotos: 'cloud_diary_carousel'
+};
+
+function loadData(key) {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS[key])) || []; }
+  catch(e) { return []; }
+}
+function saveData(key, data) {
+  try { localStorage.setItem(STORAGE_KEYS[key], JSON.stringify(data)); }
+  catch(e) { showToast('⚠️ 存储空间不足，请删除一些旧照片后再试'); }
+}
+function loadString(key) { return localStorage.getItem(STORAGE_KEYS[key]) || ''; }
+function saveString(key, val) {
+  try { localStorage.setItem(STORAGE_KEYS[key], val); }
+  catch(e) { showToast('⚠️ 存储空间不足'); }
+}
+
+/* ==================== 安全的文件选择器 ==================== */
+function createFileInput(accept, onFile) {
+  var input = document.createElement('input');
+  input.type = 'file';
+  input.accept = accept || 'image/*';
+  input.style.display = 'none';
+  document.body.appendChild(input);
+  input.onchange = function() {
+    if (input.files && input.files[0]) {
+      onFile(input.files[0]);
+    }
+    // 用完即删，避免残留 onchange
+    setTimeout(function() { document.body.removeChild(input); }, 100);
+  };
+  input.click();
+}
+
+/* ==================== Toast 提示 ==================== */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ==================== 页面导航 ==================== */
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === name);
+  });
+  // 同步移动菜单 active 状态
+  document.querySelectorAll('.mobile-menu a').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === name);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ==================== 手机端汉堡菜单 ==================== */
+function toggleMobileMenu() {
+  var menu = document.getElementById('mobileMenu');
+  var btn = document.getElementById('hamburgerBtn');
+  menu.classList.toggle('show');
+  btn.classList.toggle('active');
+}
+function closeMobileMenu() {
+  document.getElementById('mobileMenu').classList.remove('show');
+  document.getElementById('hamburgerBtn').classList.remove('active');
+}
+
+/* ==================== 文字可编辑 ==================== */
+function makeEditable(el) {
+  el.contentEditable = true;
+  el.focus();
+  // 选中所有文字
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const sel = window.getSelection();
+  sel.removeAllRanges(); sel.addRange(range);
+
+  const handler = () => {
+    el.contentEditable = false;
+    // 保存
+    const key = el.dataset.editable;
+    if (key) {
+      const all = JSON.parse(localStorage.getItem(STORAGE_KEYS.editable) || '{}');
+      all[key] = el.innerHTML;
+      localStorage.setItem(STORAGE_KEYS.editable, JSON.stringify(all));
+    }
+    showToast('✅ 已保存修改');
+    el.removeEventListener('blur', handler);
+  };
+  el.addEventListener('blur', handler);
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); el.blur(); }
+  });
+}
+
+function restoreEditables() {
+  const all = JSON.parse(localStorage.getItem(STORAGE_KEYS.editable) || '{}');
+  Object.keys(all).forEach(key => {
+    const el = document.querySelector(`[data-editable="${key}"]`);
+    if (el) el.innerHTML = all[key];
+  });
+}
+
+/* ==================== 头像 ==================== */
+function triggerAvatarUpload() {
+  document.getElementById('hiddenAvatarInput').click();
+}
+
+function handleAvatarUpload(input) {
+  if (!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onerror = function() { showToast('⚠️ 读取照片失败'); };
+  reader.onload = function(e) {
+    compressImage(e.target.result, 800, 0.85, function(compressed) {
+      saveString('avatar', compressed);
+      renderAvatars();
+      showToast('✅ 头像已更新');
+    }, function() {
+      saveString('avatar', e.target.result);
+      renderAvatars();
+      showToast('✅ 头像已更新');
+    });
+  };
+  reader.readAsDataURL(input.files[0]);
+  input.value = '';
+}
+
+function renderAvatars() {
+  const src = loadString('avatar');
+  document.querySelectorAll('.hero-avatar, .about-avatar').forEach(el => {
+    if (src) {
+      el.innerHTML = `<img src="${src}" alt="avatar">`;
+    } else {
+      el.innerHTML = '<span class="placeholder-text">👶</span>';
+    }
+  });
+}
+
+/* ==================== 首页轮播 ==================== */
+let carouselIdx = 0;
+let carouselTimer = null;
+
+function getCarouselPhotos() {
+  // 从照片墙中取照片
+  const gallery = loadData('gallery');
+  if (gallery.length > 0) return gallery;
+  // 默认占位
+  return [
+    { emoji: '🌸', caption: '等待第一张照片...' },
+    { emoji: '🌈', caption: '上传照片后这里会自动展示' },
+    { emoji: '☁️', caption: '快去照片墙添加吧~' },
+  ];
+}
+
+function renderCarousel() {
+  const photos = getCarouselPhotos();
+  const track = document.getElementById('carouselTrack');
+  const dots = document.getElementById('carouselDots');
+
+  track.innerHTML = photos.map((p, i) => {
+    if (p.data) {
+      return `<div class="hero-carousel-slide"><img src="${p.data}" alt="${p.caption || ''}"></div>`;
+    }
+    return `<div class="hero-carousel-slide">${p.emoji || '📷'}</div>`;
+  }).join('');
+
+  dots.innerHTML = photos.map((_, i) =>
+    `<div class="carousel-dot ${i === 0 ? 'active' : ''}" onclick="goToSlide(${i})"></div>`
+  ).join('');
+
+  carouselIdx = 0;
+  updateCarousel();
+  startCarouselAutoplay();
+}
+
+function updateCarousel() {
+  const track = document.getElementById('carouselTrack');
+  track.style.transform = `translateX(-${carouselIdx * 100}%)`;
+  document.querySelectorAll('.carousel-dot').forEach((d, i) =>
+    d.classList.toggle('active', i === carouselIdx));
+}
+
+function carouselNext() {
+  const photos = getCarouselPhotos();
+  carouselIdx = (carouselIdx + 1) % photos.length;
+  updateCarousel();
+  resetAutoplay();
+}
+
+function carouselPrev() {
+  const photos = getCarouselPhotos();
+  carouselIdx = (carouselIdx - 1 + photos.length) % photos.length;
+  updateCarousel();
+  resetAutoplay();
+}
+
+function goToSlide(i) { carouselIdx = i; updateCarousel(); resetAutoplay(); }
+
+function startCarouselAutoplay() {
+  if (carouselTimer) clearInterval(carouselTimer);
+  carouselTimer = setInterval(carouselNext, 4000);
+}
+function resetAutoplay() { startCarouselAutoplay(); }
+
+/* ==================== 首页滚动瞬间 ==================== */
+function renderScrollMoments() {
+  const gallery = loadData('gallery');
+  const track = document.getElementById('scrollTrack');
+
+  if (gallery.length === 0) {
+    // 默认占位
+    const placeholders = [
+      { emoji:'🌸', caption:'春天的第一朵花', date:'2026-03-01' },
+      { emoji:'🎂', caption:'生日快乐', date:'2026-02-14' },
+      { emoji:'🌈', caption:'雨后彩虹', date:'2026-01-20' },
+      { emoji:'⭐', caption:'第一次走路', date:'2025-12-25' },
+      { emoji:'📖', caption:'爱看绘本', date:'2025-11-10' },
+      { emoji:'🎨', caption:'小画家', date:'2025-10-01' },
+    ];
+    const cards = placeholders.map(p => `
+      <div class="moment-card" onclick="showPageWithHorse('gallery')">
+        <div class="moment-thumb">${p.emoji}</div>
+        <div class="moment-info">
+          <div class="moment-date">${p.date}</div>
+          <div class="moment-caption">${p.caption}</div>
+        </div>
+      </div>
+    `).join('');
+    track.innerHTML = cards + cards; // 翻倍实现无缝
+    return;
+  }
+
+  const cards = gallery.slice(0, 12).map(p => `
+    <div class="moment-card" data-moment-id="${p.id}">
+      <div class="moment-thumb">${p.data ? `<img src="${p.data}" alt="">` : (p.emoji || '📷')}</div>
+      <div class="moment-info">
+        <div class="moment-date">${p.date || ''}</div>
+        <div class="moment-caption">${p.caption || ''}</div>
+      </div>
+    </div>
+  `).join('');
+  track.innerHTML = cards + cards;
+
+  // 事件委托：滚动卡片点击打开灯箱
+  track.querySelectorAll('[data-moment-id]').forEach(card => {
+    card.onclick = () => openLightboxFromData(card.dataset.momentId);
+  });
+}
+
+/* ==================== 时光轴 ==================== */
+function renderTimeline() {
+  const items = loadData('timeline');
+  const list = document.getElementById('timelineList');
+  const empty = document.getElementById('timelineEmpty');
+
+  if (items.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  // 按日期排序（新的在前）
+  items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+  list.innerHTML = items.map((item, i) => `
+    <div class="timeline-item" data-id="${item.id}">
+      <div class="timeline-dot ${i % 3 === 0 ? 'horse-hoof' : ''}" ${i % 3 === 0 ? '' : ''}>${i % 3 === 0 ? '🐴' : ''}</div>
+      <div class="timeline-card">
+        <div class="timeline-card-actions">
+          <button class="tl-action-btn delete tl-btn-delete" data-tl-delete-id="${item.id}" title="删除">🗑️</button>
+        </div>
+        <div class="timeline-date-badge">${item.date || '未知日期'}</div>
+        <div class="timeline-card-title" data-editable="tl-title-${item.id}" ondblclick="makeEditable(this)">${item.title}</div>
+        <div class="timeline-card-text" data-editable="tl-desc-${item.id}" ondblclick="makeEditable(this)">${item.desc}</div>
+        ${item.photo ? `
+          <div class="timeline-card-photo" data-tl-photo-id="${item.id}">
+            <img src="${item.photo}" alt="">
+          </div>
+        ` : `
+          <div class="timeline-card-photo tl-btn-upload" data-tl-upload-id="${item.id}">
+            <div class="upload-hint"><span class="icon">📷</span>点击上传照片</div>
+          </div>
+        `}
+      </div>
+    </div>
+  `).join('');
+
+  // 事件委托：时光轴删除按钮
+  list.querySelectorAll('.tl-btn-delete').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      var id = this.getAttribute('data-tl-delete-id');
+      if (window.confirm('确定要删除这个时刻吗？')) {
+        var allItems = loadData('timeline').filter(function(i) { return i.id !== id; });
+        saveData('timeline', allItems);
+        renderTimeline();
+        showToast('🗑️ 已删除');
+      }
+    });
+  });
+
+  // 事件委托：时光轴照片点击打开灯箱 + 右键/长按菜单
+  list.querySelectorAll('[data-tl-photo-id]').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', function(e) {
+      e.stopPropagation();
+      openLightboxDirect('', 'timeline', this.getAttribute('data-tl-photo-id'));
+    });
+    el.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+      showCtxMenu(e, this.getAttribute('data-tl-photo-id'), 'timeline');
+    });
+    // 长按支持（手机端）
+    var lpTimer = null;
+    var lpFired = false;
+    el.addEventListener('touchstart', function(e) {
+      lpFired = false;
+      var touch = e.touches[0];
+      window._lastTouchX = touch.clientX;
+      window._lastTouchY = touch.clientY;
+      var elRef = this;
+      lpTimer = setTimeout(function() {
+        lpFired = true;
+        showCtxMenu({clientX: touch.clientX, clientY: touch.clientY}, elRef.getAttribute('data-tl-photo-id'), 'timeline');
+      }, 500);
+    }, {passive: true});
+    el.addEventListener('touchmove', function() { clearTimeout(lpTimer); }, {passive: true});
+    el.addEventListener('touchend', function(e) {
+      clearTimeout(lpTimer);
+      if (lpFired) { e.preventDefault(); }
+    });
+    el.addEventListener('touchcancel', function() { clearTimeout(lpTimer); }, {passive: true});
+  });
+
+  // 事件委托：时光轴上传照片
+  list.querySelectorAll('.tl-btn-upload').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', function(e) {
+      e.stopPropagation();
+      uploadTimelinePhoto(this.getAttribute('data-tl-upload-id'));
+    });
+  });
+}
+
+function openTimelineModal() {
+  document.getElementById('tlDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('tlTitle').value = '';
+  document.getElementById('tlDesc').value = '';
+  document.getElementById('tlPhoto').value = '';
+  document.getElementById('timelineModal').classList.add('show');
+}
+
+function addTimelineItem() {
+  var date = document.getElementById('tlDate').value;
+  var title = document.getElementById('tlTitle').value.trim();
+  var desc = document.getElementById('tlDesc').value.trim();
+  var photoFile = document.getElementById('tlPhoto').files[0];
+
+  if (!title) { showToast('⚠️ 请输入标题'); return; }
+
+  var item = {
+    id: 'tl_' + Date.now(),
+    date: date, title: title, desc: desc, photo: ''
+  };
+
+  function doSave() {
+    var items = loadData('timeline');
+    items.push(item);
+    saveData('timeline', items);
+    closeModal('timelineModal');
+    renderTimeline();
+    renderCarousel();
+    showToast('✅ 时光轴已添加');
+  }
+
+  if (photoFile) {
+    showToast('📸 正在处理照片，请稍候...');
+    var reader = new FileReader();
+    reader.onerror = function() {
+      showToast('⚠️ 照片读取失败，已保存文字内容');
+      doSave();
+    };
+    reader.onload = function(e) {
+      compressImage(e.target.result, 1200, 0.8, function(compressed) {
+        item.photo = compressed;
+        doSave();
+      }, function() {
+        item.photo = e.target.result;
+        doSave();
+      });
+    };
+    reader.readAsDataURL(photoFile);
+  } else {
+    doSave();
+  }
+}
+
+function deleteTimelineItem(id) {
+  if (!window.confirm('确定要删除这个时刻吗？')) return;
+  const items = loadData('timeline').filter(i => i.id !== id);
+  saveData('timeline', items);
+  renderTimeline();
+  showToast('🗑️ 已删除');
+}
+
+function uploadTimelinePhoto(id) {
+  createFileInput('image/*', function(file) {
+    var reader = new FileReader();
+    reader.onerror = function() { showToast('⚠️ 读取照片失败'); };
+    reader.onload = function(e) {
+      compressImage(e.target.result, 1200, 0.8, function(compressed) {
+        var items = loadData('timeline');
+        var item = items.find(function(i) { return i.id === id; });
+        if (item) { item.photo = compressed; saveData('timeline', items); }
+        renderTimeline();
+        showToast('✅ 照片已上传');
+      }, function() {
+        var items = loadData('timeline');
+        var item = items.find(function(i) { return i.id === id; });
+        if (item) { item.photo = e.target.result; saveData('timeline', items); }
+        renderTimeline();
+        showToast('✅ 照片已上传');
+      });
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ==================== 照片墙 ==================== */
+let currentFilter = 'all';
+
+function renderGallery() {
+  const items = loadData('gallery');
+  const grid = document.getElementById('galleryGrid');
+  const empty = document.getElementById('galleryEmpty');
+
+  const filtered = currentFilter === 'all' ? items : items.filter(i => i.tag === currentFilter);
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  grid.innerHTML = filtered.map(item => `
+    <div class="gallery-item" data-id="${item.id}" data-tag="${item.tag}">
+      ${item.data
+        ? `<img src="${item.data}" alt="${item.caption || ''}" data-photo-id="${item.id}">`
+        : `<div class="gallery-item-placeholder">${item.emoji || '📷'}</div>`
+      }
+      <div class="gallery-item-info">
+        <div class="gallery-item-tag">${getTagEmoji(item.tag)} ${item.tag}</div>
+        <div class="gallery-item-caption" data-editable="gal-cap-${item.id}" ondblclick="makeEditable(this)">${item.caption || ''}</div>
+        <div class="gallery-item-date">${item.date || ''}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // 给每个 gallery-item 绑定右键菜单和长按菜单
+  grid.querySelectorAll('.gallery-item').forEach(function(el) {
+    el.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+      showCtxMenu(e, this.getAttribute('data-id'), 'gallery');
+    });
+    // 长按支持（手机端）
+    var lpTimer = null;
+    var lpFired = false;
+    el.addEventListener('touchstart', function(e) {
+      lpFired = false;
+      var touch = e.touches[0];
+      window._lastTouchX = touch.clientX;
+      window._lastTouchY = touch.clientY;
+      var elRef = this;
+      lpTimer = setTimeout(function() {
+        lpFired = true;
+        showCtxMenu({clientX: touch.clientX, clientY: touch.clientY}, elRef.getAttribute('data-id'), 'gallery');
+      }, 500);
+    }, {passive: true});
+    el.addEventListener('touchmove', function() { clearTimeout(lpTimer); }, {passive: true});
+    el.addEventListener('touchend', function(e) {
+      clearTimeout(lpTimer);
+      if (lpFired) { e.preventDefault(); }
+    });
+    el.addEventListener('touchcancel', function() { clearTimeout(lpTimer); }, {passive: true});
+  });
+
+  // 点击图片打开灯箱
+  grid.querySelectorAll('img[data-photo-id]').forEach(function(img) {
+    img.addEventListener('click', function(e) {
+      openLightboxFromData(this.getAttribute('data-photo-id'));
+    });
+  });
+}
+
+function getTagEmoji(tag) {
+  const map = { '日常':'🌈', '生日':'🎂', '旅行':'✈️', '里程碑':'🏆', '第一次':'⭐' };
+  return map[tag] || '📷';
+}
+
+function filterGallery(tag, el) {
+  currentFilter = tag;
+  document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderGallery();
+}
+
+function openGalleryUploadModal() {
+  document.getElementById('galPhoto').value = '';
+  document.getElementById('galCaption').value = '';
+  document.getElementById('galleryModal').classList.add('show');
+}
+
+function addGalleryItems() {
+  const files = document.getElementById('galPhoto').files;
+  const tag = document.getElementById('galTag').value;
+  const caption = document.getElementById('galCaption').value.trim();
+
+  if (!files || files.length === 0) { showToast('⚠️ 请选择照片'); return; }
+
+  let loaded = 0;
+  let failed = 0;
+  const items = loadData('gallery');
+  const today = new Date().toISOString().split('T')[0];
+  const total = files.length;
+
+  showToast('📸 正在处理照片，请稍候...');
+
+  Array.from(files).forEach(function(file, idx) {
+    const reader = new FileReader();
+    reader.onerror = function() {
+      failed++;
+      checkDone();
+    };
+    reader.onload = function(e) {
+      // 压缩图片再存储（避免 localStorage 超限）
+      compressImage(e.target.result, 1200, 0.8, function(compressed) {
+        items.push({
+          id: 'gal_' + Date.now() + '_' + idx,
+          data: compressed,
+          tag: tag,
+          caption: caption || file.name.replace(/\.[^.]+$/, ''),
+          date: today
+        });
+        loaded++;
+        checkDone();
+      }, function() {
+        // 压缩失败用原图
+        items.push({
+          id: 'gal_' + Date.now() + '_' + idx,
+          data: e.target.result,
+          tag: tag,
+          caption: caption || file.name.replace(/\.[^.]+$/, ''),
+          date: today
+        });
+        loaded++;
+        checkDone();
+      });
+    };
+    reader.readAsDataURL(file);
+
+    function checkDone() {
+      if (loaded + failed === total) {
+        if (loaded > 0) {
+          saveData('gallery', items);
+          closeModal('galleryModal');
+          renderGallery();
+          renderCarousel();
+          renderScrollMoments();
+          showToast('✅ 已上传 ' + loaded + ' 张照片' + (failed > 0 ? '，' + failed + ' 张失败' : ''));
+        } else {
+          showToast('⚠️ 照片处理失败，请重试');
+        }
+      }
+    }
+  });
+}
+
+/* ==================== 图片压缩 ==================== */
+function compressImage(dataUrl, maxDim, quality, onSuccess, onFail) {
+  try {
+    var img = new Image();
+    img.onerror = function() { if (onFail) onFail(); };
+    img.onload = function() {
+      var w = img.width, h = img.height;
+      if (w <= maxDim && h <= maxDim) {
+        // 图片已经够小，直接返回
+        if (onSuccess) onSuccess(dataUrl);
+        return;
+      }
+      if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+      else { w = Math.round(w * maxDim / h); h = maxDim; }
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, w);
+      canvas.height = Math.max(1, h);
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      try {
+        var result = canvas.toDataURL('image/jpeg', quality);
+        if (onSuccess) onSuccess(result);
+      } catch(e) { if (onFail) onFail(); }
+    };
+    img.src = dataUrl;
+  } catch(e) { if (onFail) onFail(); }
+}
+
+function deleteGalleryItem(id) {
+  if (!window.confirm('确定要删除这张照片吗？')) return;
+  const items = loadData('gallery').filter(i => i.id !== id);
+  saveData('gallery', items);
+  renderGallery();
+  renderCarousel();
+  renderScrollMoments();
+  showToast('🗑️ 已删除');
+}
+
+function replaceGalleryPhoto(id) {
+  createFileInput('image/*', function(file) {
+    var reader = new FileReader();
+    reader.onerror = function() { showToast('⚠️ 读取照片失败'); };
+    reader.onload = function(e) {
+      compressImage(e.target.result, 1200, 0.8, function(compressed) {
+        var items = loadData('gallery');
+        var item = items.find(function(i) { return i.id === id; });
+        if (item) { item.data = compressed; saveData('gallery', items); }
+        renderGallery(); renderCarousel(); renderScrollMoments();
+        showToast('✅ 照片已替换');
+      }, function() {
+        var items = loadData('gallery');
+        var item = items.find(function(i) { return i.id === id; });
+        if (item) { item.data = e.target.result; saveData('gallery', items); }
+        renderGallery(); renderCarousel(); renderScrollMoments();
+        showToast('✅ 照片已替换');
+      });
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ==================== 灯箱 ==================== */
+let currentLightboxSource = '';
+let currentLightboxId = '';
+
+function openLightboxFromData(id) {
+  const gallery = loadData('gallery');
+  const item = gallery.find(i => i.id === id);
+  if (item && item.data) {
+    document.getElementById('lightboxImg').src = item.data;
+    currentLightboxSource = 'gallery';
+    currentLightboxId = id;
+    document.getElementById('lightbox').classList.add('show');
+  }
+}
+
+function openLightboxDirect(src, source, id) {
+  // 获取完整src
+  if (source === 'gallery') {
+    openLightboxFromData(id);
+    return;
+  }
+  if (source === 'timeline') {
+    const items = loadData('timeline');
+    const item = items.find(i => i.id === id);
+    if (item && item.photo) {
+      document.getElementById('lightboxImg').src = item.photo;
+      currentLightboxSource = 'timeline';
+      currentLightboxId = id;
+      document.getElementById('lightbox').classList.add('show');
+    }
+  }
+}
+
+function closeLightbox(e) {
+  if (e && e.target !== e.currentTarget && e.target.id !== 'lightbox-close') return;
+  document.getElementById('lightbox').classList.remove('show');
+}
+
+function replaceLightboxPhoto(e) {
+  e.stopPropagation();
+  createFileInput('image/*', function(file) {
+    var reader = new FileReader();
+    reader.onerror = function() { showToast('⚠️ 读取照片失败'); };
+    reader.onload = function(ev) {
+      compressImage(ev.target.result, 1200, 0.8, function(compressed) {
+        doReplaceLightbox(compressed);
+      }, function() {
+        doReplaceLightbox(ev.target.result);
+      });
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function doReplaceLightbox(data) {
+  if (currentLightboxSource === 'gallery') {
+    const items = loadData('gallery');
+    const item = items.find(i => i.id === currentLightboxId);
+    if (item) { item.data = data; saveData('gallery', items); }
+    renderGallery(); renderCarousel(); renderScrollMoments();
+  } else if (currentLightboxSource === 'timeline') {
+    const items = loadData('timeline');
+    const item = items.find(i => i.id === currentLightboxId);
+    if (item) { item.photo = data; saveData('timeline', items); }
+    renderTimeline();
+  }
+  document.getElementById('lightboxImg').src = data;
+  showToast('✅ 照片已替换');
+}
+
+function deleteLightboxPhoto(e) {
+  e.stopPropagation();
+  if (!window.confirm('确定要删除这张照片吗？')) return;
+  if (currentLightboxSource === 'gallery') {
+    const items = loadData('gallery').filter(i => i.id !== currentLightboxId);
+    saveData('gallery', items);
+    renderGallery(); renderCarousel(); renderScrollMoments();
+  } else if (currentLightboxSource === 'timeline') {
+    const items = loadData('timeline');
+    const item = items.find(i => i.id === currentLightboxId);
+    if (item) { item.photo = ''; saveData('timeline', items); }
+    renderTimeline();
+  }
+  closeLightbox();
+  showToast('🗑️ 已删除');
+}
+
+/* ==================== 弹窗 ==================== */
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+// ESC 关闭
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show'));
+    document.getElementById('lightbox').classList.remove('show');
+  }
+});
+
+/* ==================== 右键菜单 & 长按菜单 ==================== */
+var ctxTargetId = '';
+var ctxTargetSource = '';
+var longPressTimer = null;
+var isLongPress = false;
+
+function showCtxMenu(e, id, source) {
+  ctxTargetId = id;
+  ctxTargetSource = source;
+  var menu = document.getElementById('ctxMenu');
+  menu.style.display = 'block';
+  // 根据事件类型定位：鼠标用 clientX/Y，触摸用 lastTouch 坐标
+  var x = e.clientX || (window._lastTouchX || 0);
+  var y = e.clientY || (window._lastTouchY || 0);
+  menu.style.left = Math.min(x, window.innerWidth - 170) + 'px';
+  menu.style.top = Math.min(y, window.innerHeight - 160) + 'px';
+}
+
+function hideCtxMenu() {
+  document.getElementById('ctxMenu').style.display = 'none';
+  ctxTargetId = '';
+  ctxTargetSource = '';
+}
+
+document.addEventListener('click', hideCtxMenu);
+document.addEventListener('touchstart', function(e) {
+  if (!e.target.closest('.gallery-item') && !e.target.closest('#ctxMenu') && !e.target.closest('[data-tl-photo-id]')) {
+    hideCtxMenu();
+  }
+});
+document.addEventListener('contextmenu', function(e) {
+  // 只在照片墙上拦截右键
+  if (!e.target.closest('.gallery-item') && !e.target.closest('#ctxMenu')) {
+    hideCtxMenu();
+  }
+});
+
+document.getElementById('ctxView').addEventListener('click', function() {
+  if (ctxTargetId && ctxTargetSource === 'gallery') {
+    openLightboxFromData(ctxTargetId);
+  } else if (ctxTargetId && ctxTargetSource === 'timeline') {
+    openLightboxDirect('', 'timeline', ctxTargetId);
+  }
+  hideCtxMenu();
+});
+
+document.getElementById('ctxReplace').addEventListener('click', function() {
+  if (ctxTargetSource === 'gallery') {
+    replaceGalleryPhoto(ctxTargetId);
+  } else if (ctxTargetSource === 'timeline') {
+    uploadTimelinePhoto(ctxTargetId);
+  }
+  hideCtxMenu();
+});
+
+document.getElementById('ctxDelete').addEventListener('click', function() {
+  if (!ctxTargetId) { hideCtxMenu(); return; }
+  if (ctxTargetSource === 'gallery') {
+    if (window.confirm('确定要删除这张照片吗？')) {
+      var items = loadData('gallery').filter(function(i) { return i.id !== ctxTargetId; });
+      saveData('gallery', items);
+      renderGallery(); renderCarousel(); renderScrollMoments();
+      showToast('🗑️ 已删除');
+    }
+  } else if (ctxTargetSource === 'timeline') {
+    if (window.confirm('确定要删除这个时刻吗？')) {
+      var items = loadData('timeline').filter(function(i) { return i.id !== ctxTargetId; });
+      saveData('timeline', items);
+      renderTimeline();
+      showToast('🗑️ 已删除');
+    }
+  }
+  hideCtxMenu();
+});
+
+/* ==================== 灯箱按钮绑定 ==================== */
+document.addEventListener('DOMContentLoaded', function() {
+  // 灯箱替换按钮
+  var lbReplaceBtn = document.getElementById('lbReplaceBtn');
+  if (lbReplaceBtn) {
+    lbReplaceBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      replaceLightboxPhoto(e);
+    });
+  }
+  // 灯箱删除按钮
+  var lbDeleteBtn = document.getElementById('lbDeleteBtn');
+  if (lbDeleteBtn) {
+    lbDeleteBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      deleteLightboxPhoto(e);
+    });
+  }
+});
+
+/* ==================== 全局调试 ==================== */
+var _dbg = function(msg) { console.log('[DEBUG] ' + msg); };
+
+/* ==================== 浮动云朵粒子 ==================== */
+function initFloatingClouds() {
+  var container = document.getElementById('floatingClouds');
+  if (!container) return;
+  var colors = ['#ffc8dd','#bde0fe','#c9a0dc','#ffeef3'];
+  for (var i = 0; i < 5; i++) {
+    var cloud = document.createElement('div');
+    cloud.className = 'fc';
+    var size = 60 + Math.random() * 100;
+    var top = Math.random() * 80;
+    var dur = 25 + Math.random() * 40;
+    var delay = Math.random() * dur;
+    var color = colors[Math.floor(Math.random() * colors.length)];
+    cloud.style.cssText = 'top:' + top + '%;width:' + size + 'px;height:' + (size * 0.5) + 'px;' +
+      'animation-duration:' + dur + 's;animation-delay:-' + delay + 's;';
+    cloud.innerHTML = '<svg width="' + size + '" height="' + (size * 0.5) + '" viewBox="0 0 ' + size + ' ' + (size * 0.5) + '">' +
+      '<ellipse cx="' + (size/2) + '" cy="' + (size*0.32) + '" rx="' + (size*0.45) + '" ry="' + (size*0.18) + '" fill="' + color + '"/>' +
+      '<ellipse cx="' + (size*0.3) + '" cy="' + (size*0.25) + '" rx="' + (size*0.25) + '" ry="' + (size*0.15) + '" fill="' + color + '"/>' +
+      '<ellipse cx="' + (size*0.7) + '" cy="' + (size*0.25) + '" rx="' + (size*0.27) + '" ry="' + (size*0.15) + '" fill="' + color + '"/>' +
+      '</svg>';
+    container.appendChild(cloud);
+  }
+}
+
+/* ==================== 页面切换小马彩蛋 ==================== */
+var lastPage = 'home';
+var horseRunCount = 0;
+function showPageWithHorse(name) {
+  showPage(name);
+  // 每切换3次页面，跑出一个小马彩蛋
+  horseRunCount++;
+  if (horseRunCount >= 3 && lastPage !== name) {
+    horseRunCount = 0;
+    triggerHorseRun();
+  }
+  lastPage = name;
+}
+function triggerHorseRun() {
+  var runner = document.getElementById('horseRunner');
+  if (!runner) return;
+  runner.style.display = 'block';
+  runner.className = 'horse-runner running';
+  setTimeout(function() {
+    runner.className = 'horse-runner';
+    runner.style.display = 'none';
+  }, 1600);
+}
+
+/* ==================== 初始化 ==================== */
+function init() {
+  restoreEditables();
+  renderAvatars();
+  renderCarousel();
+  renderScrollMoments();
+  renderTimeline();
+  renderGallery();
+  initFloatingClouds();
+}
+
+init();
+</script>
+</body>
+</html>
